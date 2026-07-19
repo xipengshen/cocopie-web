@@ -4,10 +4,11 @@ A lightweight, responsive company website for CoCoPIE. It is built with plain HT
 
 ## Files
 
-- `index.html` — page content and structure
+- `index.html` — company website content and structure
 - `styles.css` — responsive design and visual styling
 - `script.js` — mobile menu, scroll effects, section highlighting, and reveal animation
 - `assets/favicon.svg` — browser icon
+- `docs/` — local static XGen v1.4.1 documentation section
 - `.nojekyll` — tells GitHub Pages to serve the files without Jekyll processing
 - `CNAME` — connects the site to `www.cocopie.ai`
 
@@ -20,6 +21,8 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+The XGen documentation is available at `http://localhost:8000/docs/`.
 
 ## Publish with GitHub Pages
 
@@ -46,6 +49,21 @@ In the DNS provider for `cocopie.ai`:
 - Enable **Enforce HTTPS** after GitHub verifies the DNS setup.
 
 To test only on the default `github.io` address, temporarily delete the `CNAME` file before publishing.
+
+## Local XGen documentation
+
+The documentation is stored in `docs/` as plain static HTML. The main website links to `docs/`, and all chapter navigation remains inside this GitHub Pages site. No build step or documentation server is required.
+
+The local documentation includes:
+
+- Introduction and release notes
+- Installation overview, single-machine setup, and multi-machine setup
+- Quick start
+- XGen, Device Lab, and Web UI usage
+- Results, monitoring, and troubleshooting
+- Operator, dataset, API, and customized-model appendices
+
+To update documentation text, edit the corresponding HTML file in `docs/`.
 
 ## Customize
 

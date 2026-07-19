@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071322"><meta name="description" content="CoCoPIE XGen v1.4.1 documentation: XGen Results"><title>XGen Results — CoCoPIE XGen Docs</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="docs-header"><div class="header-inner"><button class="menu-toggle" type="button" aria-expanded="false" aria-label="Open documentation navigation">☰</button><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="brandGradient" x1="5" y1="43" x2="42" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#16B8D4"/><stop offset="1" stop-color="#6657F5"/></linearGradient></defs><path d="M8.5 27.5C10.4 37.1 20.2 43 29.7 39.9C38.1 37.2 42.6 28.5 39.7 20.3C36.9 12.3 28.4 7.9 20.3 10.5C12.7 12.9 8 20 8.5 27.5Z" fill="url(#brandGradient)"/><path d="M8.8 26.6C13.7 20.3 19.4 18.4 25.1 20.8C30.5 23.1 35.8 21.6 39 17.4" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="16.4" cy="30.1" r="2.2" fill="white"/><circle cx="22.2" cy="33.7" r="1.4" fill="white" opacity=".8"/><path d="M26 5.5L32.4 12M32.4 12L37.7 8.1M32.4 12L29.4 17.4" fill="none" stroke="#A7ECF7" stroke-width="2.3" stroke-linecap="round"/><circle cx="25.9" cy="5.4" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/><circle cx="37.8" cy="8" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/></svg><span>CoCoPIE</span></a><span class="docs-label">XGen Documentation</span><span class="header-spacer"></span><a class="back-link" href="../index.html">← Company website</a></div></header>
+<div class="docs-shell"><aside class="sidebar"><div class="search-wrap"><span class="search-icon">⌕</span><input id="doc-search" type="search" placeholder="Filter pages  /" aria-label="Filter documentation pages"></div><div class="no-results">No matching pages.</div><div class="nav-group"><p class="nav-group-title">Overview</p><nav class="doc-nav"><a href="index.html">Documentation</a><a href="whats-new.html">What&#x27;s New</a><a href="introduction.html">Introduction</a></nav></div><div class="nav-group"><p class="nav-group-title">Installation</p><nav class="doc-nav"><a href="installation.html">Installation Overview</a><a href="install-single.html">Single-machine Installation</a><a href="install-multiple.html">Multi-machine Installation</a></nav></div><div class="nav-group"><p class="nav-group-title">Get started</p><nav class="doc-nav"><a href="quick-start.html">Quick Start</a></nav></div><div class="nav-group"><p class="nav-group-title">Usage</p><nav class="doc-nav"><a href="usage.html">XGen Usage</a><a href="device-lab.html">Device Lab Usage</a><a href="web-ui.html">XGen Web UI</a></nav></div><div class="nav-group"><p class="nav-group-title">Operations</p><nav class="doc-nav"><a href="results.html" class="active" aria-current="page">Results</a><a href="monitor.html">Monitoring</a><a href="faq.html">FAQ</a></nav></div><div class="nav-group"><p class="nav-group-title">Appendices</p><nav class="doc-nav"><a href="supported-operators.html">Supported Operators</a><a href="dataset-preparation.html">Dataset Preparation</a><a href="api.html">API Reference</a><a href="customized-model.html">Customized Model Sample</a></nav></div><div class="sidebar-version">Local documentation copy<br><strong>Version 1.4.1</strong></div></aside>
+<main class="doc-main"><article class="doc-content"><div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Chapter 5</span></div>
+<h1>Chapter 5. XGen Results</h1>
+<h2>Output location</h2>
+<p>Each execution saves its outputs in a workplace directory. The default location is <code>~/output</code> inside the XGen container and normally <code>Output/</code> in the host XGen directory. A timestamped subfolder is created for each run.</p>
+<pre><code>~/output/&lt;model-name&gt;/&lt;YYYYMMDDhhmmss&gt;/</code></pre>
+<h2>Common result files</h2>
+<table><thead><tr><th>File or field</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>summarized_data.csv</code></td><td>History and statistics for runs sharing the same configuration.</td></tr>
+<tr><td><code>xgen-training.log</code></td><td>Execution log to include with an error report.</td></tr>
+<tr><td><code>Onnx_path</code></td><td>Optimized AI model exported in ONNX format.</td></tr>
+<tr><td><code>pth_path</code></td><td>Optimized PyTorch model weights.</td></tr>
+<tr><td><code>quality score</code></td><td>Measured model quality.</td></tr>
+<tr><td><code>model_size</code></td><td>Total parameter count.</td></tr>
+<tr><td><code>flops</code></td><td>Floating-point operations for one inference.</td></tr>
+<tr><td><code>global_sparsity</code></td><td>Average percentage of zero weights.</td></tr>
+<tr><td><code>compiled_file_path</code></td><td>Folder containing deployment-ready model and code artifacts.</td></tr>
+<tr><td><code>latency</code></td><td>Latency on the slowest selected target device.</td></tr>
+</tbody></table>
+<h2>Android outputs</h2>
+<p>Android results may include a DeepOpt package and a fallback package. They contain the optimized model, generated runtime libraries, headers, benchmark input/configuration, and benchmark output. The fallback path is useful where a model cannot use the fully optimized DeepOpt route.</p>
+<h2>iOS outputs</h2>
+<pre><code>output-folder/ios/
+├── benchmark_data/
+│   ├── benchmark_params.json
+│   └── *.fallback
+├── benchmark_data.zip
+├── benchmark_output.json
+└── xgen.framework</code></pre>
+<h2>Using the results</h2>
+<p>Generated code can be integrated statically into an Android or iOS application or loaded dynamically at run time. Static integration packages the model with the app. Dynamic integration can reduce the initial app size and allows the deployed model to be updated separately.</p>
+</article><nav class="pager" aria-label="Documentation pagination"><a href="web-ui.html"><span>Previous</span>XGen Web UI</a><a class="next" href="monitor.html"><span>Next</span>Monitoring</a></nav></main></div>
+<footer class="docs-footer">© 2026 CoCoPIE Inc. · XGen documentation v1.4.1 · Served locally with this website.</footer><script src="script.js"></script></body></html>

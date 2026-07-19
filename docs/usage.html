@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071322"><meta name="description" content="CoCoPIE XGen v1.4.1 documentation: Using XGen"><title>Using XGen — CoCoPIE XGen Docs</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="docs-header"><div class="header-inner"><button class="menu-toggle" type="button" aria-expanded="false" aria-label="Open documentation navigation">☰</button><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="brandGradient" x1="5" y1="43" x2="42" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#16B8D4"/><stop offset="1" stop-color="#6657F5"/></linearGradient></defs><path d="M8.5 27.5C10.4 37.1 20.2 43 29.7 39.9C38.1 37.2 42.6 28.5 39.7 20.3C36.9 12.3 28.4 7.9 20.3 10.5C12.7 12.9 8 20 8.5 27.5Z" fill="url(#brandGradient)"/><path d="M8.8 26.6C13.7 20.3 19.4 18.4 25.1 20.8C30.5 23.1 35.8 21.6 39 17.4" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="16.4" cy="30.1" r="2.2" fill="white"/><circle cx="22.2" cy="33.7" r="1.4" fill="white" opacity=".8"/><path d="M26 5.5L32.4 12M32.4 12L37.7 8.1M32.4 12L29.4 17.4" fill="none" stroke="#A7ECF7" stroke-width="2.3" stroke-linecap="round"/><circle cx="25.9" cy="5.4" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/><circle cx="37.8" cy="8" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/></svg><span>CoCoPIE</span></a><span class="docs-label">XGen Documentation</span><span class="header-spacer"></span><a class="back-link" href="../index.html">← Company website</a></div></header>
+<div class="docs-shell"><aside class="sidebar"><div class="search-wrap"><span class="search-icon">⌕</span><input id="doc-search" type="search" placeholder="Filter pages  /" aria-label="Filter documentation pages"></div><div class="no-results">No matching pages.</div><div class="nav-group"><p class="nav-group-title">Overview</p><nav class="doc-nav"><a href="index.html">Documentation</a><a href="whats-new.html">What&#x27;s New</a><a href="introduction.html">Introduction</a></nav></div><div class="nav-group"><p class="nav-group-title">Installation</p><nav class="doc-nav"><a href="installation.html">Installation Overview</a><a href="install-single.html">Single-machine Installation</a><a href="install-multiple.html">Multi-machine Installation</a></nav></div><div class="nav-group"><p class="nav-group-title">Get started</p><nav class="doc-nav"><a href="quick-start.html">Quick Start</a></nav></div><div class="nav-group"><p class="nav-group-title">Usage</p><nav class="doc-nav"><a href="usage.html" class="active" aria-current="page">XGen Usage</a><a href="device-lab.html">Device Lab Usage</a><a href="web-ui.html">XGen Web UI</a></nav></div><div class="nav-group"><p class="nav-group-title">Operations</p><nav class="doc-nav"><a href="results.html">Results</a><a href="monitor.html">Monitoring</a><a href="faq.html">FAQ</a></nav></div><div class="nav-group"><p class="nav-group-title">Appendices</p><nav class="doc-nav"><a href="supported-operators.html">Supported Operators</a><a href="dataset-preparation.html">Dataset Preparation</a><a href="api.html">API Reference</a><a href="customized-model.html">Customized Model Sample</a></nav></div><div class="sidebar-version">Local documentation copy<br><strong>Version 1.4.1</strong></div></aside>
+<main class="doc-main"><article class="doc-content"><div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Chapter 4</span></div>
+<h1>Chapter 4. Using XGen</h1>
+<h2>Optimization approaches</h2>
+<p><strong>Common AI</strong> uses a built-in model and its prepared training environment. <strong>Custom AI</strong> lets users optimize their own PyTorch model and training script. The custom path is more flexible but requires compatibility testing, dependency installation, training-script integration, and a configuration file.</p>
+<h2>XGen modes</h2>
+<table><thead><tr><th>Mode</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>Compatibility testing</td><td>Checks whether a model, ONNX graph, and training script can be used by XGen.</td></tr>
+<tr><td>Pruning</td><td>Searches for weights or structures to remove while meeting the requested quality and latency.</td></tr>
+<tr><td>Scaling</td><td>Searches layer widths to produce a smaller, faster network.</td></tr>
+<tr><td>PaS</td><td>Uses graph-aware ratios to scale layers and optimize the network.</td></tr>
+<tr><td>Customization</td><td>Executes a specific training, pruning, or optimization configuration without a search.</td></tr>
+</tbody></table>
+<p>Distillation can be enabled with pruning or scaling to help preserve model quality.</p>
+<h2>Common AI workflow</h2>
+<ol>
+  <li>Run <code>XGen</code> or launch the Web UI.</li>
+  <li>Select a built-in AI model and its default or customized dataset.</li>
+  <li>Choose Android, iOS, or simulation and select target devices where applicable.</li>
+  <li>Choose the optimization mode and enter latency, quality, size, training, and distillation requirements.</li>
+  <li>Start the run and review the result summary and output directory.</li>
+</ol>
+<h2>Model configuration</h2>
+<pre><code>{
+  "general": {
+    "work_place": null,
+    "pretrained_model_path": null,
+    "enable_ddp": true,
+    "CUDA_VISIBLE_DEVICES": "0,1"
+  },
+  "training_script_args": {
+    "common_train_epochs": 30,
+    "learning_rate": 0.01,
+    "batch_size": 16
+  },
+  "user_requirements": {
+    "accuracy": null,
+    "latency": 30,
+    "use_distillation": true,
+    "margin": 2,
+    "max_sampling": 3
+  }
+}</code></pre>
+<h2>Custom AI workflow</h2>
+<h3>Step I: Check model applicability</h3>
+<p>Export the model to ONNX and test it with the latency benchmark. The graph must use operators supported by the XGen compiler.</p>
+<pre><code>XGen onnx_latency_benchmark</code></pre>
+<h3>Step II: Prepare the environment</h3>
+<p>Install the training-script dependencies inside the XGen container and verify that the unmodified training can run successfully there.</p>
+<h3>Step III: Prepare the training script</h3>
+<p>Rename the main script to <code>train_script_main.py</code>, expose a <code>training_main</code> entry point, and import the XGen integration modules.</p>
+<pre><code>from co_lib import Co_Lib as CL
+from xgen_tools import *
+
+if __name__ == '__main__':
+    training_main()</code></pre>
+<p>Connect XGen-controlled values such as epochs, learning rate, batch size, GPU count, class count, dataset paths, and pretrained weights to the training code. Initialize the integration, load the requested state, call the optimization hooks during training, and record model quality after evaluation.</p>
+<h3>Step IV: Prepare the configuration</h3>
+<p>Create an XGen JSON file describing the training-script arguments, optimization method, pruning or scaling space, distillation, ONNX export behavior, datasets, and requirements.</p>
+<h2>Non-interactive execution</h2>
+<p>A task-description JSON can specify the platform, selected devices, XGen mode, GPU list, learning rate, batch size, epochs, primary objective, latency or quality requirement, workplace, model paths, and distillation settings. This allows repeatable automation without answering interactive prompts.</p>
+</article><nav class="pager" aria-label="Documentation pagination"><a href="quick-start.html"><span>Previous</span>Quick Start</a><a class="next" href="device-lab.html"><span>Next</span>Device Lab Usage</a></nav></main></div>
+<footer class="docs-footer">© 2026 CoCoPIE Inc. · XGen documentation v1.4.1 · Served locally with this website.</footer><script src="script.js"></script></body></html>

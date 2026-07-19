@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071322"><meta name="description" content="CoCoPIE XGen v1.4.1 documentation: Preparing a custom model"><title>Preparing a custom model — CoCoPIE XGen Docs</title><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
+<body><header class="docs-header"><div class="header-inner"><button class="menu-toggle" type="button" aria-expanded="false" aria-label="Open documentation navigation">☰</button><a class="brand" href="../index.html"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="brandGradient" x1="5" y1="43" x2="42" y2="6" gradientUnits="userSpaceOnUse"><stop stop-color="#16B8D4"/><stop offset="1" stop-color="#6657F5"/></linearGradient></defs><path d="M8.5 27.5C10.4 37.1 20.2 43 29.7 39.9C38.1 37.2 42.6 28.5 39.7 20.3C36.9 12.3 28.4 7.9 20.3 10.5C12.7 12.9 8 20 8.5 27.5Z" fill="url(#brandGradient)"/><path d="M8.8 26.6C13.7 20.3 19.4 18.4 25.1 20.8C30.5 23.1 35.8 21.6 39 17.4" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><circle cx="16.4" cy="30.1" r="2.2" fill="white"/><circle cx="22.2" cy="33.7" r="1.4" fill="white" opacity=".8"/><path d="M26 5.5L32.4 12M32.4 12L37.7 8.1M32.4 12L29.4 17.4" fill="none" stroke="#A7ECF7" stroke-width="2.3" stroke-linecap="round"/><circle cx="25.9" cy="5.4" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/><circle cx="37.8" cy="8" r="2.3" fill="#081424" stroke="#A7ECF7" stroke-width="2"/></svg><span>CoCoPIE</span></a><span class="docs-label">XGen Documentation</span><span class="header-spacer"></span><a class="back-link" href="../index.html">← Company website</a></div></header>
+<div class="docs-shell"><aside class="sidebar"><div class="search-wrap"><span class="search-icon">⌕</span><input id="doc-search" type="search" placeholder="Filter pages  /" aria-label="Filter documentation pages"></div><div class="no-results">No matching pages.</div><div class="nav-group"><p class="nav-group-title">Overview</p><nav class="doc-nav"><a href="index.html">Documentation</a><a href="whats-new.html">What&#x27;s New</a><a href="introduction.html">Introduction</a></nav></div><div class="nav-group"><p class="nav-group-title">Installation</p><nav class="doc-nav"><a href="installation.html">Installation Overview</a><a href="install-single.html">Single-machine Installation</a><a href="install-multiple.html">Multi-machine Installation</a></nav></div><div class="nav-group"><p class="nav-group-title">Get started</p><nav class="doc-nav"><a href="quick-start.html">Quick Start</a></nav></div><div class="nav-group"><p class="nav-group-title">Usage</p><nav class="doc-nav"><a href="usage.html">XGen Usage</a><a href="device-lab.html">Device Lab Usage</a><a href="web-ui.html">XGen Web UI</a></nav></div><div class="nav-group"><p class="nav-group-title">Operations</p><nav class="doc-nav"><a href="results.html">Results</a><a href="monitor.html">Monitoring</a><a href="faq.html">FAQ</a></nav></div><div class="nav-group"><p class="nav-group-title">Appendices</p><nav class="doc-nav"><a href="supported-operators.html">Supported Operators</a><a href="dataset-preparation.html">Dataset Preparation</a><a href="api.html">API Reference</a><a href="customized-model.html" class="active" aria-current="page">Customized Model Sample</a></nav></div><div class="sidebar-version">Local documentation copy<br><strong>Version 1.4.1</strong></div></aside>
+<main class="doc-main"><article class="doc-content"><div class="breadcrumbs"><a href="index.html">Docs</a><span>/</span><span>Appendix IV</span></div>
+<h1>Appendix IV. Customized Model Sample</h1>
+<h2>Prepare YOLOX for XGen optimization</h2>
+<p>This example illustrates the general changes needed to make an existing PyTorch training project controllable by XGen. The original YOLOX project spreads training logic across several files, so the integration touches the main script, model construction, training loop, evaluation, and configuration.</p>
+<h2>1. Prepare the training script</h2>
+<ol>
+  <li>Rename the main entry script to <code>train_script_main.py</code> and place it at the project's top level.</li>
+  <li>Import <code>Co_Lib</code> and <code>xgen_tools</code>.</li>
+  <li>Pass XGen's argument dictionary into the training entry point.</li>
+  <li>Use XGen-controlled epochs, learning rate, batch size, GPU count, dataset paths, and pretrained weights.</li>
+  <li>Call <code>CL.init</code>, epoch hooks, loss updates, model loading, and result recording at the appropriate points.</li>
+  <li>Ensure the model can be exported to ONNX and evaluated consistently.</li>
+</ol>
+<pre><code>from co_lib import Co_Lib as CL
+from xgen_tools import *
+
+def training_main():
+    user_args = make_parser().parse_args()
+    args_ai = xgen_init(user_args)
+
+    model, optimizer, train_loader = build_training(args_ai)
+    updated_model = CL.init(
+        args=args_ai,
+        model=model,
+        optimizer=optimizer,
+        data_loader=train_loader
+    )
+    if updated_model:
+        model = updated_model
+
+    xgen_load(model, args_ai=args_ai, optimizer=optimizer)
+
+    for epoch in range(args_ai['common_train_epochs']):
+        CL.before_each_train_epoch(epoch)
+        loss = train_one_epoch(model, train_loader, optimizer)
+        loss = CL.update_loss(loss)
+        scheduler.step()
+        CL.after_scheduler_step(epoch)
+
+        metric = evaluate(model)
+        xgen_record(args_ai, model, metric, epoch, optimizer)</code></pre>
+<h2>2. Prepare the configuration file</h2>
+<p>The JSON configuration identifies the training arguments, user requirements, optimization method, scaling or pruning search space, distillation behavior, and ONNX export settings.</p>
+<pre><code>{
+  "general": {
+    "enable_ddp": true,
+    "CUDA_VISIBLE_DEVICES": "0,1"
+  },
+  "training_script_args": {
+    "common_train_epochs": 50,
+    "learning_rate": 0.01,
+    "batch_size": 16,
+    "num_classes": 80
+  },
+  "user_requirements": {
+    "latency": 30,
+    "use_distillation": false,
+    "max_sampling": 3
+  },
+  "scaling": {
+    "enabled": true
+  }
+}</code></pre>
+<h2>3. Other considerations</h2>
+<ul>
+  <li>Confirm that the project runs inside the XGen container before integrating the hooks.</li>
+  <li>Use distributed data parallel training only when the model and data loader support it correctly.</li>
+  <li>Keep evaluation deterministic so XGen can compare candidate models fairly.</li>
+  <li>Remove hard-coded assumptions that prevent layer widths or model structure from changing.</li>
+</ul>
+<h2>4. Dataset preparation</h2>
+<p>Prepare a COCO-compatible training and validation split, verify category counts, and map the image and annotation paths into the training arguments. Run a short compatibility test before launching a full search.</p>
+</article><nav class="pager" aria-label="Documentation pagination"><a href="api.html"><span>Previous</span>API Reference</a></nav></main></div>
+<footer class="docs-footer">© 2026 CoCoPIE Inc. · XGen documentation v1.4.1 · Served locally with this website.</footer><script src="script.js"></script></body></html>
